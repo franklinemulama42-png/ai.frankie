@@ -21,19 +21,33 @@ document.addEventListener("DOMContentLoaded", function () {
     const previewStatus = document.getElementById("previewStatus");
     const previewScreen = document.getElementById("previewScreen");
 
-    if (!promptInput || !generateButton) {
+    if (
+        !promptInput ||
+        !generateButton ||
+        !videoStyle ||
+        !videoRatio ||
+        !videoQuality ||
+        !videoDuration ||
+        !previewContent ||
+        !previewStatus ||
+        !previewScreen
+    ) {
         console.error("Video creator elements could not be found.");
         return;
     }
 
     // Character counter
 
-    promptInput.addEventListener("input", function () {
+    function updateCharacterCount() {
+        if (characterCount) {
+            characterCount.textContent =
+                promptInput.value.length + " / 3000";
+        }
+    }
 
-        characterCount.textContent =
-            promptInput.value.length + " / 3000";
+    promptInput.addEventListener("input", updateCharacterCount);
 
-    });
+    updateCharacterCount();
 
     // Update preview aspect ratio
 
@@ -41,13 +55,71 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const ratio = videoRatio.value;
 
-        previewScreen.style.aspectRatio = ratio.replace(":", " / ");
+        previewScreen.style.aspectRatio =
+            ratio.replace(":", " / ");
 
     });
 
-    // Generate video request
+    // Save project to browser storage
 
-    generateButton.addEventListener("click", async function () {
+    function saveProject(settings) {
+
+        try {
+
+            const savedProjects =
+                localStorage.getItem("franklineAIProjects");
+
+            const projects = savedProjects
+                ? JSON.parse(savedProjects)
+                : [];
+
+            if (!Array.isArray(projects)) {
+                throw new Error("Invalid project storage format.");
+            }
+
+            const project = {
+
+                id: Date.now().toString() +
+                    Math.random().toString(36).slice(2),
+
+                title: settings.prompt.substring(0, 50),
+
+                prompt: settings.prompt,
+
+                style: settings.style,
+
+                aspectRatio: settings.aspectRatio,
+
+                quality: settings.quality,
+
+                duration: settings.duration,
+
+                createdAt: new Date().toISOString()
+
+            };
+
+            projects.unshift(project);
+
+            localStorage.setItem(
+                "franklineAIProjects",
+                JSON.stringify(projects)
+            );
+
+            return true;
+
+        } catch (error) {
+
+            console.error("Project could not be saved:", error);
+
+            return false;
+
+        }
+
+    }
+
+    // Prepare video production request
+
+    generateButton.addEventListener("click", function () {
 
         const prompt = promptInput.value.trim();
 
@@ -63,6 +135,7 @@ document.addEventListener("DOMContentLoaded", function () {
             promptInput.focus();
 
             return;
+
         }
 
         const videoSettings = {
@@ -79,27 +152,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
         };
 
-        console.log("Video production request:", videoSettings);
-
-        // AI generation is not connected yet.
+        console.log(
+            "Video production request:",
+            videoSettings
+        );
 
         generateButton.disabled = true;
+        generateButton.textContent = "Saving Project...";
 
-        generateButton.textContent = "Preparing Request...";
+        const saved = saveProject(videoSettings);
 
-        previewStatus.textContent = "ENGINE NOT CONNECTED";
+        if (saved) {
 
-        previewContent.innerHTML = `
-            <div class="preview-mark">F</div>
-            <h3>Production request prepared.</h3>
-            <p>
-                Your settings have been validated.
-                Connect an AI video engine to generate your video.
-            </p>
-        `;
+            previewStatus.textContent = "PROJECT SAVED";
+
+            previewContent.innerHTML = `
+                <div class="preview-mark">F</div>
+                <h3>Project saved successfully.</h3>
+                <p>
+                    Your prompt and video settings have been
+                    saved to your Project Library.
+                </p>
+                <p>
+                    Your video is not generated yet.
+                    The AI video engine is not connected.
+                </p>
+            `;
+
+        } else {
+
+            previewStatus.textContent = "SAVE FAILED";
+
+            previewContent.innerHTML = `
+                <h3>Project could not be saved.</h3>
+                <p>
+                    Check your browser storage settings
+                    and try again.
+                </p>
+            `;
+
+        }
 
         generateButton.disabled = false;
-
         generateButton.textContent = "Generate Video";
 
     });
