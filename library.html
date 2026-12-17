@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Library | Frankline AI Studio</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .library-container {
+            max-width: 1200px;
+            margin: 50px auto;
+            padding: 25px;
+        }
+
+        .library-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .library-header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .library-header p {
+            opacity: 0.7;
+        }
+
+        .library-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .library-button {
+            padding: 12px 20px;
+            border-radius: 8px;
+            border: 1px solid #d62828;
+            background: #d62828;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .library-button.secondary {
+            background: transparent;
+            border-color: #444;
+        }
+
+        .library-panel {
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            border-radius: 14px;
+            padding: 25px;
+            min-height: 280px;
+        }
+
+        .library-empty {
+            text-align: center;
+            padding: 65px 15px;
+        }
+
+        .library-empty h2 {
+            margin-bottom: 12px;
+        }
+
+        .library-empty p {
+            opacity: 0.65;
+            margin-bottom: 22px;
+        }
+
+        @media (max-width: 600px) {
+            .library-container {
+                margin: 20px auto;
+                padding: 15px;
+            }
+
+            .library-header h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="library-container">
+
+        <header class="library-header">
+            <div>
+                <h1>Project Library</h1>
+                <p>Manage your video projects and saved prompts.</p>
+            </div>
+
+            <div class="library-actions">
+                <a href="index.html" class="library-button secondary">
+                    Dashboard
+                </a>
+
+                <a href="creator.html" class="library-button">
+                    Create Video
+                </a>
+            </div>
+        </header>
+
+        <section class="library-panel">
+
+            <div class="library-empty" id="emptyLibrary">
+                <h2>Your library is empty</h2>
+                <p>Your saved video projects will appear here.</p>
+
+                <a href="creator.html" class="library-button">
+                    Start a Project
+                </a>
+            </div>
+
+            <div id="projectList"></div>
+
+        </section>
+
+    </main>
+
+</body>
+</html>
